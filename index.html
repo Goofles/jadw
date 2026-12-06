@@ -138,6 +138,16 @@ main{padding-block:28px 64px}
 .pod p{margin:0;font-size:15px;color:rgba(255,255,255,.85)}
 .pod .listen{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;font-weight:600}
 .pod a{color:#ffffff;text-underline-offset:3px}
+.pod{display:block;container-type:inline-size}
+.pod-in{display:grid;gap:10px;align-items:start}
+.pod-img{display:block;width:100%;max-width:320px;border-radius:8px;overflow:hidden;line-height:0}
+.pod-img img{display:block;width:100%;height:auto}
+.pod-img:hover img,.pod-img:focus-visible img{opacity:.9}
+@container (min-width:520px){
+  .pod-in{grid-template-columns:minmax(0,1fr) 200px;column-gap:28px}
+  .pod-in > *{grid-column:1}
+  .pod-in > .pod-img{grid-column:2;grid-row:1 / span 6;max-width:none}
+}
 .watch{background:var(--panel);padding:20px 22px;display:grid;gap:4px;align-content:start;border-radius:10px}
 .watch h2{font-family:var(--display);font-weight:400;font-size:30px;line-height:1;margin:0;text-transform:uppercase;letter-spacing:.02em}
 .watch .wnote{margin:0 0 4px;font-size:13px;color:var(--ink-2)}
@@ -6435,7 +6445,12 @@ footer a{color:var(--ink)}
     "url": "https://youtu.be/ivtEm4LE8q4"
    }
   ],
-  "checked": "2026-12-06"
+  "checked": "2026-12-06",
+  "image": {
+   "src": "img/natalie-harney.png",
+   "alt": "Natalie Harney of Naturewatch Foundation, guest on Just a Dog Podcast. Listen to the episode.",
+   "url": "https://open.spotify.com/episode/656SyJqUUFzkSJqkjsTHna"
+  }
  },
  "subscribe": {
   "url": "https://docs.google.com/forms/d/e/1FAIpQLSfUwHo_AAxIadtrqdmsYq-bdUjctISx3xuk1-8bi27tX0aq_g/viewform"
@@ -6777,13 +6792,16 @@ footer a{color:var(--ink)}
     const names = (p.links||[]).map(l => l.url ? `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>` : esc(l.label));
     const list = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names.join('');
     const links = list ? [`<span>Listen on ${list}</span>`] : [];
-    return `<section class="pod" aria-labelledby="pod-h">
+    const first = (p.links||[]).find(l => l.url);
+    const img = p.image && p.image.src ? `<a class="pod-img" href="${esc(p.image.url || (first && first.url) || '#')}" target="_blank" rel="noopener"><img src="${esc(p.image.src)}" alt="${esc(p.image.alt||'')}" width="500" height="500" loading="lazy"></a>` : '';
+    return `<section class="pod" aria-labelledby="pod-h"><div class="pod-in">
+      ${img}
       <h2 id="pod-h">${esc(p.show)}</h2>
       <span class="lbl pod-lbl"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 14v-2a8 8 0 0 1 16 0v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="3" y="14" width="5" height="7" rx="1.5" fill="currentColor"/><rect x="16" y="14" width="5" height="7" rx="1.5" fill="currentColor"/></svg>The latest episode</span>
       <h3>${esc(p.title)}</h3>
       <p>${esc(p.description)}${p.length ? ' ' + esc(p.length) + '.' : ''}</p>
       <div class="listen">${links.join('')}</div>
-    </section>`;
+    </div></section>`;
   }
 
   function watchCard(){
