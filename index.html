@@ -6493,47 +6493,8 @@ footer a{color:var(--ink)}
     "trailer": {
      "label": "Watch it free on YouTube",
      "url": "https://www.youtube.com/watch?v=gfNZmiIKnIw"
-    }
-   },
-   {
-    "title": "Snoopy Presents: 12 Days of Snoopy",
-    "type": "Animated special, 2026",
-    "where": "Apple TV",
-    "about": "Snoopy lands on Santa's naughty list and has 12 days before Christmas to prove he's not such a bad beagle after all.",
-    "trailer": {
-     "label": "Watch the trailer on YouTube",
-     "url": "https://www.youtube.com/watch?v=xUQh-Yj__bA"
-    }
-   },
-   {
-    "title": "Eat Pray Bark",
-    "type": "Film, 2026 (German comedy)",
-    "where": "Netflix",
-    "about": "Overwhelmed dog guardians go on a training retreat in the Tyrolean mountains, where it becomes clear the real students may be the people, not their dogs.",
-    "trailer": {
-     "label": "Watch on Netflix",
-     "url": "https://netflix.com/title/81638691"
-    }
-   },
-   {
-    "title": "Wagging Rights",
-    "type": "Entertainment series, 2026",
-    "where": "U",
-    "about": "Five celebrities, including Rhod Gilbert, Sara Pascoe and Vicky Pattison, train their own dogs to become show dogs, judged by top UK dog show judges.",
-    "trailer": {
-     "label": "Read about the series (Fremantle)",
-     "url": "https://www.fremantle.co.uk/news/u-challenges-stars-and-their-dogs-to-compete-for-wagging-rights"
-    }
-   },
-   {
-    "title": "Camp Snoopy, season 2",
-    "type": "Animated series, 2026",
-    "where": "Apple TV",
-    "about": "Snoopy and the Beagle Scouts spend the summer at Camp Spring Lake with Charlie Brown and friends.",
-    "trailer": {
-     "label": "Watch the trailer on YouTube",
-     "url": "https://www.youtube.com/watch?v=I9JOnEoOLmI"
-    }
+    },
+    "warning": "This documentary includes scenes that are very difficult to watch, and some viewers may find them distressing."
    }
   ]
  }
@@ -6819,9 +6780,9 @@ footer a{color:var(--ink)}
     const w = D.watch;
     if(!w || !(w.items||[]).length) return '';
     return `<section class="watch" aria-labelledby="watch-h">
-      <h2 id="watch-h">${w.items.slice(0,5).length} things to watch</h2>
+      <h2 id="watch-h">What to watch</h2>
       <p class="wnote">Dog films, documentaries and series, out now or coming soon${w.checked ? ', checked ' + esc(fmt(w.checked)) : ''}.</p>
-      <ul class="wlist">${w.items.slice(0,5).map(x => `<li><span class="wtitle">${esc(x.title)}</span><span class="wmeta">${esc(x.type)}${x.where ? ' · ' + esc(x.where) : ''}</span><p class="wabout">${esc(x.about)}</p>${x.trailer && x.trailer.url ? `<a class="wlink" href="${esc(x.trailer.url)}" target="_blank" rel="noopener">${esc(x.trailer.label||'Watch the trailer')} ↗</a>` : ''}</li>`).join('')}</ul>
+      <ul class="wlist">${w.items.slice(0,5).map(x => `<li><span class="wtitle">${esc(x.title)}</span><span class="wmeta">${esc(x.type)}${x.where ? ' · ' + esc(x.where) : ''}</span><p class="wabout">${esc(x.about)}</p>${x.warning ? `<p class="wabout"><strong>Content warning:</strong> ${esc(x.warning)}</p>` : ''}${x.trailer && x.trailer.url ? `<a class="wlink" href="${esc(x.trailer.url)}" target="_blank" rel="noopener">${esc(x.trailer.label||'Watch the trailer')} ↗</a>` : ''}</li>`).join('')}</ul>
     </section>`;
   }
 
