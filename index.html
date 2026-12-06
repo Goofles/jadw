@@ -93,6 +93,19 @@ main{padding-block:28px 64px}
 @media (max-width:860px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.cols,.cols.two{grid-template-columns:1fr}}
 .tops{display:grid;gap:28px;align-content:start;min-width:0}
+.span-4{grid-column:span 4}
+.cols.cols-1{grid-template-columns:minmax(0,1fr)}
+.cols.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cols.cols-1.wide .story{max-width:760px}
+.stack{display:grid;gap:32px;align-content:start;min-width:0}
+.glance-panel .glance{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
+.glance-panel .glance li:nth-child(2){border-top:0}
+.tlist.two{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
+.tlist.two li:nth-child(2){border-top:1px solid var(--rule)}
+.dates.two{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
+@media (max-width:860px){.span-4{grid-column:1/-1}.cols.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.glance-panel .glance,.tlist.two,.dates.two{grid-template-columns:1fr}.glance-panel .glance li:nth-child(2){border-top:1px solid var(--rule)}}
+@media (max-width:560px){.cols.cols-2{grid-template-columns:1fr}}
 
 /* Stories */
 .story{display:grid;gap:8px;align-content:start;min-width:0}
@@ -6668,12 +6681,13 @@ footer a{color:var(--ink)}
         ${second.length ? `<div class="cols two">${second.map(s => storyHTML(s)).join('')}</div>` : ''}
         ${subscribeBox('mob')}
         ${brief.length ? `<section class="inbrief" aria-labelledby="brief-h"><h2 id="brief-h">Also this week</h2><ul>${brief.map(s => `<li><span class="kicker">${esc((beatById[s.beat]||{}).name||'')} <span class="where">· ${esc(s.where)}</span></span><a href="#s-${esc(s.id)}" data-jump="${esc(s.id)}">${esc(s.headline)}</a></li>`).join('')}</ul></section>` : ''}
-      </section>
-      <div class="side span-4">${subscribeBox('side')}${podcastCard()}${watchCard()}<aside class="panel" aria-labelledby="glance-h">
+        <aside class="panel glance-panel" aria-labelledby="glance-h">
         <h2 id="glance-h">This week at a glance</h2>
         <ol class="glance">${(e.glance||[]).map(g => `<li><span>${g.story ? `<a href="#s-${esc(g.story)}" data-jump="${esc(g.story)}">${esc(g.text)}</a>` : esc(g.text)}</span></li>`).join('')}</ol>
         <p class="muted" style="margin:6px 0 0;font-size:13px">${esc(e.covers||'')}</p>
-      </aside></div>`);
+      </aside>
+      </section>
+      <div class="side span-4">${subscribeBox('side')}${podcastCard()}${watchCard()}</div>`);
 
     out.push(`<aside class="adspot span-12" aria-label="Advertising">
       <span class="lbl">Advertise here</span>
@@ -6682,16 +6696,38 @@ footer a{color:var(--ink)}
       <p>To book it, email <span class="addr">hello@goofles.com</span><button class="copy-btn" type="button" data-copy="hello@goofles.com">Copy</button></p>
     </aside>`);
 
-    const section = (title, note, items, extraTop) => items.length ? `<section class="block span-12">
-        <div class="sec-head"><h2>${esc(title)}</h2>${note ? `<p>${esc(note)}</p>` : ''}</div>
-        ${extraTop||''}
-        <div class="cols">${items.map(s => storyHTML(s)).join('')}</div>
-      </section>` : '';
-
-    out.push(section('Good news', 'What went well for dogs this week', good));
-    out.push(section('UK', 'England, Scotland, Wales and Northern Ireland', uk));
-    out.push(section('Around the world', '', world));
-    out.push(section('Confronting', '', hard, `<p class="warn">These stories describe neglect, harm or a death involving dogs. Graphic details are left out.</p>`));
+    // Story sections take the width their stories need (1 story = a third, 2 = two thirds, 3+ = full width),
+    // so short sections sit side by side instead of leaving empty space.
+    const secDefs = [
+      ['Good news', 'What went well for dogs this week', good, ''],
+      ['UK', 'England, Scotland, Wales and Northern Ireland', uk, ''],
+      ['Around the world', '', world, ''],
+      ['Confronting', '', hard, `<p class="warn">These stories describe neglect, harm or a death involving dogs. Graphic details are left out.</p>`]
+    ].filter(d => d[2].length);
+    const secs = secDefs.map(d => ({title:d[0], note:d[1], items:d[2], extraTop:d[3], span: Math.min(d[2].length, 3) * 4}));
+    let rowUsed = 0;
+    secs.forEach((s, i) => {
+      if(rowUsed + s.span > 12){ secs[i-1].span += 12 - rowUsed; rowUsed = 0; }
+      rowUsed = (rowUsed + s.span) % 12;
+    });
+    const leftover = rowUsed ? 12 - rowUsed : 0;
+    const sectionHTML = s => { const n = Math.min(s.items.length, 3); return `<section class="block span-${s.span}">
+        <div class="sec-head"><h2>${esc(s.title)}</h2>${s.note ? `<p>${esc(s.note)}</p>` : ''}</div>
+        ${s.extraTop||''}
+        <div class="cols cols-${n}${s.span > n * 4 ? ' wide' : ''}">${s.items.map(st => storyHTML(st)).join('')}</div>
+      </section>`; };
+    secs.forEach(s => out.push(sectionHTML(s)));
+    const sigHTML = (span) => `<section class="block span-${span}" aria-labelledby="sig-h">
+      <div class="sec-head"><h2 id="sig-h">Early signs of change</h2><p>Could grow into bigger stories</p></div>
+      <ul class="plain">${(e.signals||[]).map(s => `<li>${esc(s.text)}${moreLink(s)}</li>`).join('')}</ul>
+    </section>`;
+    const blindHTML = (span) => `<section class="block span-${span}" aria-labelledby="blind-h">
+      <div class="sec-head"><h2 id="blind-h">Not making headlines</h2><p>Stories that get little coverage</p></div>
+      <ul class="plain">${(e.blindspots||[]).map(s => typeof s === 'string' ? `<li>${esc(s)}</li>` : `<li>${esc(s.text)}${moreLink(s)}</li>`).join('')}</ul>
+    </section>`;
+    let sigDone = false;
+    if(leftover === 8){ out.push(sigHTML(4) + blindHTML(4)); sigDone = true; }
+    else if(leftover === 4){ out.push(`<div class="span-4 stack">${sigHTML(12)}${blindHTML(12)}</div>`); sigDone = true; }
 
     // Landscape (hidden on the page from 8 Nov 2026; beats are still tracked in the data)
     const SHOW_LANDSCAPE = false;
@@ -6712,26 +6748,19 @@ footer a{color:var(--ink)}
     const trAll = D.trends.filter(t => t.stage === 'trend' || t.stage === 'pattern');
     // Trends updated or added this edition go first, then the rest in list order
     const tr = [...trAll.filter(t => t.updated === e.id), ...trAll.filter(t => t.updated !== e.id)].slice(0, 5);
-    out.push(`<section class="block span-6" aria-labelledby="tr-h">
+    out.push(`<section class="block span-12" aria-labelledby="tr-h">
       <div class="sec-head"><h2 id="tr-h">Trends to watch</h2><p><a href="#trends">All trends and predictions</a></p></div>
       ${TREND_KEY}
-      <ul class="tlist">${tr.map(trendItem).join('')}</ul>
+      <ul class="tlist two">${tr.map(trendItem).join('')}</ul>
     </section>`);
 
-    out.push(`<section class="block span-6" aria-labelledby="next-h">
+    out.push(`<section class="block span-12" aria-labelledby="next-h">
       <div class="sec-head"><h2 id="next-h">What's next</h2><p>Dates to watch</p></div>
       <p class="key">Coming deadlines, decisions and events that will shape what happens to dogs. Each one links to a story or trend on this page, and we follow it up when the date arrives.</p>
-      <ul class="dates">${(D.dates||[]).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).map(d => `<li><time>${esc(fmt(d.date))}</time><span>${esc(d.what)}</span></li>`).join('')}</ul>
+      <ul class="dates two">${(D.dates||[]).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).map(d => `<li><time>${esc(fmt(d.date))}</time><span>${esc(d.what)}</span></li>`).join('')}</ul>
     </section>`);
 
-    out.push(`<section class="block span-6" aria-labelledby="sig-h">
-      <div class="sec-head"><h2 id="sig-h">Early signs of change</h2><p>Could grow into bigger stories</p></div>
-      <ul class="plain">${(e.signals||[]).map(s => `<li>${esc(s.text)}${moreLink(s)}</li>`).join('')}</ul>
-    </section>
-    <section class="block span-6" aria-labelledby="blind-h">
-      <div class="sec-head"><h2 id="blind-h">Not making headlines</h2><p>Stories that get little coverage</p></div>
-      <ul class="plain">${(e.blindspots||[]).map(s => typeof s === 'string' ? `<li>${esc(s)}</li>` : `<li>${esc(s.text)}${moreLink(s)}</li>`).join('')}</ul>
-    </section>`);
+    if(!sigDone) out.push(sigHTML(6) + blindHTML(6));
 
     const todayISO = new Date().toISOString().slice(0,10);
     const pets = ((D.petitions||{}).items||[]).filter(x => !x.closes || x.closes >= todayISO).sort((a,b) => b.signatures - a.signatures);
